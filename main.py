@@ -3,6 +3,7 @@ import os
 
 from src.view.view_login import LoginView
 from src.view.view_cadastro import CadastroView
+from src.view.view_home import HomeView
 
 def main(page:ft.Page):
     # script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -48,6 +49,7 @@ def main(page:ft.Page):
     nav_bar = ft.NavigationBar(
         on_change=navegacao,
         selected_index=0,
+        bgcolor=CORES['bg_surface'],
         destinations=[
             ft.NavigationBarDestination(
                 icon=ft.Icons.HOME_OUTLINED,
@@ -80,7 +82,7 @@ def main(page:ft.Page):
             page.views.append(login_view)
 
         elif page.route == "/home":
-            home_view = Home(page)
+            home_view = HomeView(page)
             home_view.navigation_bar = nav_bar
             page.views.append(home_view)
 

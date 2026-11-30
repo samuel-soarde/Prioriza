@@ -1,5 +1,6 @@
 import flet as ft
 import datetime
+import asyncio
 from src.model.m_tarefa import Tarefa
 
 class TarefaView(ft.View):
@@ -97,10 +98,11 @@ class TarefaView(ft.View):
             ),
         )
 
-        self.radio_prioridade = ft.RadioGroup(content=ft.Row(controls=[ft.Radio(label='Baixa',
+        self.radio_prioridade = ft.RadioGroup(value='baixa', content=ft.Row(controls=[ft.Radio(label='Baixa',
                                                                                 label_style=ft.TextStyle(color=CORES['prio_baixa_text']), 
                                                                                 value='baixa', 
-                                                                                fill_color=CORES['prio_baixa_bg']), 
+                                                                                fill_color=CORES['prio_baixa_bg'],
+                                                                                ), 
                                                                        ft.Radio(label='Média',
                                                                                 label_style=ft.TextStyle(color=CORES['prio_media_text']), 
                                                                                 value='media', 
@@ -149,22 +151,56 @@ class TarefaView(ft.View):
 
         self.controls = [self.con_final]
 
-    def add_tarefa(self):
+    async def add_tarefa(self):
+        descricao = self.txt_descricao.value
+        if len(descricao) > 0:
+            id_usuario = self.dados_usuario['id_usuario']
+            status = False
+            dia, mes, ano = self.txt_data.value.split('/')
+            dt_limite = ano + '-' + mes + '-' + dia
+            prioridade = self.radio_prioridade.value
+        try:
+            Tarefa.adicionar(descricao, id_usuario, status, dt_limite, prioridade)
+            snack = ft.SnackBar(content=ft.Text(value='Tarefa cadastrada com sucesso.',
+                                                color=self.CORES['text_primary'],
+                                                text_align= ft.TextAlign.CENTER,
+                                                weight=ft.FontWeight.BOLD),
+                                bgcolor=self.CORES["status_concluida_bg"],
+                                duration=1050,
+                                )
+            self.popup.bgcolor = self.CORES["status_concluida_bg"]
+        except:
+            snack = ft.SnackBar(content=ft.Text(value='Não foi possível cadastrar sua tarefa',
+                                                color=self.CORES['text_primary'],
+                                                text_align= ft.TextAlign.CENTER,
+                                                weight=ft.FontWeight.BOLD),
+                                bgcolor="#FCE8E6",
+                                duration=1050,
+                                )
+
+            self.popup.bgcolor = "#FCE8E6"
+        self.pagina.run_task(self.mudar_cor)
+        self.pagina.show_dialog(snack)
 
         self.atualizar_tarefa()
 
     def atualizar_tarefa(self):
-        pass        
+        self.update()     
 
     # Função para abrir as instruções
     def abrir_popup(self, e):
-        popup = ft.AlertDialog(content=self.con_add_tarefa, bgcolor=self.CORES['bg_surface'])
+        self.popup = ft.AlertDialog(content=self.con_add_tarefa, bgcolor=self.CORES['bg_surface'])
                                                  
-        self.page.show_dialog(popup)
+        self.page.show_dialog(self.popup)
 
 
 
 
     # Função para fechar as instruções
-    def fechar_popup(self, popup):
+    def fechar_popup(self):
         self.page.pop_dialog()
+
+    async def mudar_cor(self):
+        await asyncio.sleep(1.5)
+        self.popup.bgcolor = self.CORES['bg_surface']
+        self.update()

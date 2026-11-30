@@ -151,6 +151,10 @@ class TarefaView(ft.View):
 
         self.controls = [self.con_final]
 
+        self.atualizar_tarefas()
+        
+
+
     async def add_tarefa(self):
         descricao = self.txt_descricao.value
         if len(descricao) > 0:
@@ -182,10 +186,14 @@ class TarefaView(ft.View):
         self.pagina.run_task(self.mudar_cor)
         self.pagina.show_dialog(snack)
 
-        self.atualizar_tarefa()
+        self.atualizar_tarefas()
 
-    def atualizar_tarefa(self):
-        self.update()     
+    def atualizar_tarefas(self):
+        lista_tarefas = Tarefa.recuperar_todos(self.dados_usuario['id_usuario'])
+        for tarefa in lista_tarefas:
+            print(tarefa)
+
+        self.pagina.update()     
 
     # Função para abrir as instruções
     def abrir_popup(self, e):

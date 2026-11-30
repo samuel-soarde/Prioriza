@@ -9,44 +9,26 @@ def main(page:ft.Page):
     # page.window.icon = icone_path
     # page.update()
 
-    PALETA_PRIORIZA = {
-    "base": {
-        "bg_main": "#F8FAFC",
-        "bg_surface": "#FFFFFF",
-        "border_subtle": "#E2E8F0",
-        "text_primary": "#0F172A",
-        "text_secondary": "#64748B",
-    },
-    "marca": {
-        "primary": "#2563EB",
-        "hover": "#1D4ED8",
-        "soft": "#EFF6FF",
-    },
-    "prioridades": {
-        "Alta": {
-            "text": "#DC2626",
-            "bg": "#FEE2E2",
-        },
-        "Média": {
-            "text": "#D97706",
-            "bg": "#FEF3C7",
-        },
-        "Baixa": {
-            "text": "#0284C7",
-            "bg": "#E0F2FE",
-        },
-    },
-    "status": {
-        "Concluída": {
-            "text": "#16A34A",
-            "bg": "#DCFCE7",
-        },
-        "Pendente": {
-            "text": "#475569",
-            "bg": "#F1F5F9",
-        },
-    },
-}
+    CORES = {
+            "bg_main": "#F8FAFC",
+            "bg_surface": "#FFFFFF",
+            "border": "#E2E8F0",
+            "text_primary": "#0F172A",
+            "text_secondary": "#64748B",
+            "brand_primary": "#2563EB",
+            "brand_hover": "#1D4ED8",
+            "brand_soft": "#EFF6FF",
+            "prio_alta_text": "#DC2626",
+            "prio_alta_bg": "#FEE2E2",
+            "prio_media_text": "#D97706",
+            "prio_media_bg": "#FEF3C7",
+            "prio_baixa_text": "#0284C7",
+            "prio_baixa_bg": "#E0F2FE",
+            "status_concluida_text": "#16A34A",
+            "status_concluida_bg": "#DCFCE7",
+            "status_pendente_text": "#475569",
+            "status_pendente_bg": "#F1F5F9",
+        }
 
 
     def navegacao(e):

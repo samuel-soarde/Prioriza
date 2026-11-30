@@ -1,1 +1,82 @@
+import flet as ft
+import os
 
+
+
+def main(page:ft.Page):
+    # script_dir = os.path.dirname(os.path.abspath(__file__))
+    # icone_path = os.path.join(script_dir, "src", "img", "icone.ico")
+    # page.window.icon = icone_path
+    # page.update()
+
+
+    def navegacao(e):
+        indice = e.control.selected_index
+
+        if indice == 0:
+            page.navigate("/home")
+
+        if indice == 1:
+            page.navigate("/tarefas")
+
+        if indice == 2:
+            page.navigate("/login")
+
+
+    nav_bar = ft.NavigationBar(
+        on_change=navegacao,
+        selected_index=0,
+        destinations=[
+            ft.NavigationBarDestination(
+                icon=ft.Icons.HOME_OUTLINED,
+                selected_icon=ft.Icons.HOME,
+                label="Início",
+            ),
+            ft.NavigationBarDestination(
+                icon=ft.Icons.ASSIGNMENT_ADD,
+                selected_icon=ft.Icons.ASSIGNMENT_ADD,
+                label="Tarefas",
+            ),
+
+            ft.NavigationBarDestination(
+                icon=ft.Icons.EXIT_TO_APP,
+                label="Sair",
+            ),
+        ],
+    )
+    
+    page.window.maximized = True
+
+    def roteamento(e=None):
+        page.views.clear()
+        if page.route == "/cadastro":
+            cadastro_view = CadastroView(page)
+            page.views.append(cadastro_view)
+
+        elif page.route == "/login":
+            login_view = LoginView(page)
+            page.views.append(login_view)
+
+        elif page.route == "/home":
+            home_view = Home(page)
+            home_view.navigation_bar = nav_bar
+            page.views.append(home_view)
+
+        elif page.route == '/tarefas':
+            tarefa_view = TarefaView(page)
+            page.views.append(tarefa_view)
+            tarefa_view.navigation_bar = nav_bar
+
+        page.update()
+
+    page.on_route_change = roteamento
+    roteamento()
+    page.views.append(LoginUsuario(page))
+    
+    page.theme_mode = ft.ThemeMode.LIGHT
+    page.title = "Finapp"
+    page.vertical_alignment = ft.MainAxisAlignment.CENTER
+    page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
+
+
+ft.run(main)

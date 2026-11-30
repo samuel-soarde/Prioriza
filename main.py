@@ -4,6 +4,7 @@ import os
 from src.view.view_login import LoginView
 from src.view.view_cadastro import CadastroView
 from src.view.view_home import HomeView
+from src.view.view_tarefas import TarefaView
 
 def main(page:ft.Page):
     # script_dir = os.path.dirname(os.path.abspath(__file__))

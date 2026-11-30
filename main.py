@@ -1,13 +1,34 @@
 import flet as ft
 import os
 
-
+from src.view.view_login import LoginView
 
 def main(page:ft.Page):
     # script_dir = os.path.dirname(os.path.abspath(__file__))
     # icone_path = os.path.join(script_dir, "src", "img", "icone.ico")
     # page.window.icon = icone_path
     # page.update()
+
+    CORES = {
+            "bg_main": "#F8FAFC",
+            "bg_surface": "#FFFFFF",
+            "border": "#E2E8F0",
+            "text_primary": "#0F172A",
+            "text_secondary": "#64748B",
+            "brand_primary": "#2563EB",
+            "brand_hover": "#1D4ED8",
+            "brand_soft": "#EFF6FF",
+            "prio_alta_text": "#DC2626",
+            "prio_alta_bg": "#FEE2E2",
+            "prio_media_text": "#D97706",
+            "prio_media_bg": "#FEF3C7",
+            "prio_baixa_text": "#0284C7",
+            "prio_baixa_bg": "#E0F2FE",
+            "status_concluida_text": "#16A34A",
+            "status_concluida_bg": "#DCFCE7",
+            "status_pendente_text": "#475569",
+            "status_pendente_bg": "#F1F5F9",
+        }
 
 
     def navegacao(e):
@@ -71,7 +92,7 @@ def main(page:ft.Page):
 
     page.on_route_change = roteamento
     roteamento()
-    page.views.append(LoginUsuario(page))
+    page.views.append(LoginView(page))
     
     page.theme_mode = ft.ThemeMode.LIGHT
     page.title = "Finapp"

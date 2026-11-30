@@ -2,6 +2,7 @@ import flet as ft
 import os
 
 from src.view.view_login import LoginView
+from src.view.view_cadastro import CadastroView
 
 def main(page:ft.Page):
     # script_dir = os.path.dirname(os.path.abspath(__file__))

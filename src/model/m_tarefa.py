@@ -47,6 +47,28 @@ class Tarefa:
         except Exception as e:
             print(f'Erro: {e}')
             return None
+    
+    @staticmethod
+    def recuperar_por_status(id_usuario:int, status:bool) -> list[dict]:
+        """Entrega a lista de tarefas registradas do usuário baseado no seus status"""
+        con, cur = Conexao.conectar()
+        if not con:
+            print('Erro ao tentar conectar')
+            return None
+
+        try:
+            cur.execute("""
+                        SELECT descricao, dt_limite, status, prioridade, id_tarefa from tb_tarefas
+                        where id_usuario = %s and status = %s
+                        order by dt_limite;
+                        """, (id_usuario, status))
+            categorias = cur.fetchall()
+            con.close()
+            return categorias
+        
+        except Exception as e:
+            print(f'Erro: {e}')
+            return None
 
     @staticmethod
     def excluir(id_tarefa:int) -> bool:
@@ -64,27 +86,6 @@ class Tarefa:
             con.commit()
             con.close()
             return True
-        
-        except Exception as e:
-            print(f'Erro: {e}')
-            return None
-
-    @staticmethod
-    def recuperar_por_prioridade(id_tarefa:int, prioridade:str) -> list[dict]:
-        """Entrega a lista de tarefas registradas do usuário com base na prioridade"""
-        con, cur = Conexao.conectar()
-        if not con:
-            print('Erro ao tentar conectar')
-            return None
-
-        try:
-            cur.execute("""
-                        SELECT descricao, id_tarefa, prioridade from tb_tarefas
-                        where id_usuario = %s and prioridade = %s;
-                        """, (id_tarefa, prioridade))
-            resultado = cur.fetchall()
-            con.close()
-            return resultado
         
         except Exception as e:
             print(f'Erro: {e}')

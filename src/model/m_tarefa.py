@@ -36,7 +36,7 @@ class Tarefa:
 
         try:
             cur.execute("""
-                        SELECT descricao, dt_limite, status, prioridade from tb_tarefas
+                        SELECT descricao, dt_limite, status, prioridade, id_tarefa from tb_tarefas
                         where id_usuario = %s
                         order by dt_limite;
                         """, (id_usuario,))
@@ -85,6 +85,28 @@ class Tarefa:
             resultado = cur.fetchall()
             con.close()
             return resultado
+        
+        except Exception as e:
+            print(f'Erro: {e}')
+            return None
+
+    @staticmethod
+    def atualizar_status(status:bool, id_tarefa:int) -> bool:
+        """Atualiza o status de uma tarefa no banco de dados"""
+        con, cur = Conexao.conectar()
+        if not con:
+            print('Erro ao tentar conectar')
+            return None
+
+        try:
+            cur.execute("""
+                        update tb_tarefas
+                        set status = %s
+                        where id_tarefa = %s;
+                        """, (status,id_tarefa))
+            con.commit()
+            con.close()
+            return True
         
         except Exception as e:
             print(f'Erro: {e}')

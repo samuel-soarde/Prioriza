@@ -97,7 +97,7 @@ class TarefaView(ft.View):
             ),
         )
 
-        self.radio_prioridade = ft.RadioGroup(value='baixa', content=ft.Row(controls=[ft.Radio(label='Baixa',
+        self.radio_prioridade = ft.RadioGroup(value='Baixa', content=ft.Row(controls=[ft.Radio(label='Baixa',
                                                                                 label_style=ft.TextStyle(color=CORES['prio_baixa_text']), 
                                                                                 value='Baixa', 
                                                                                 fill_color=CORES['prio_baixa_bg'],
@@ -219,19 +219,23 @@ class TarefaView(ft.View):
                 descricao = tarefa['descricao']
                 prioridade = tarefa['prioridade']
                 status = tarefa['status']
+                id_tarefa = tarefa['id_tarefa']
                 if status:
                     status = 'Feito'
                     status_cor = self.CORES['status_concluida_text']
                     status_bg = self.CORES['status_concluida_bg']
+                    valor = True
                 else:
                     status = 'À Fazer'
                     status_cor = self.CORES['status_pendente_text']
                     status_bg = self.CORES['status_pendente_bg']
+                    valor = False
                 
                 if prioridade == 'Alta':
                     cor_prioridade_fundo = self.CORES['prio_alta_bg']
                     cor_prioridade_texto = self.CORES['prio_alta_text']
                 elif prioridade == 'Media':
+                    prioridade = 'Média'
                     cor_prioridade_fundo = self.CORES['prio_media_bg']
                     cor_prioridade_texto = self.CORES['prio_media_text']
                 elif prioridade == 'Baixa':
@@ -248,26 +252,24 @@ class TarefaView(ft.View):
                                                                        height=30,
                                                                        border_radius=5,
                                                                        padding=5,
-                                                                       margin=ft.Margin(left=25)),
+                                                                       margin=ft.Margin(left=20)),
 
                                                           ft.Container(content=ft.Column(controls=[ft.Text(descricao, width=230, text_align='center', color=status_cor)],
                                                                                          expand=True,
                                                                                          alignment='center',
                                                                                          horizontal_alignment='center'),
-                                                                        width=230,
+                                                                        width=220,
                                                                         padding=10,
-                                                                        margin=ft.Margin(left=5),
-                                                                        bgcolor='#facada'),
+                                                                        margin=ft.Margin(left=5)),
 
-                                                          ft.Container(content=ft.Text(status, width=50, text_align='center'),
-                                                                       bgcolor='#000000',
+                                                          ft.Container(content=ft.Checkbox(label=ft.Text(status, width=50, text_align='center'), value=valor, on_change=self.atualizar_status, key=id_tarefa),
+                                                                       bgcolor=status_bg,
                                                                        width=80,
-                                                                       margin=ft.Margin(left=5)),
+                                                                       margin=ft.Margin(left=0)),
 
-                                                          ft.Container(content=ft.Text(dt_limite, width=190, color=self.CORES['brand_hover']),
-                                                                       margin=ft.Margin(left=80),
-                                                                       bgcolor='#ffffff')
-                                                            ],
+                                                          ft.Container(content=ft.Text(dt_limite, width=100, color=self.CORES['brand_hover']),
+                                                                       margin=ft.Margin(left=0)),
+                                                          ft.IconButton(icon=ft.Icons.DELETE, icon_color=self.CORES['brand_primary'], on_click=self.excluir_tarefa, key=id_tarefa)],
                                             alignment='center'),
                                 bgcolor=status_bg
                                 )
@@ -293,3 +295,14 @@ class TarefaView(ft.View):
         await asyncio.sleep(1.5)
         self.popup.bgcolor = self.CORES['bg_surface']
         self.update()
+
+    def atualizar_status(self, e):
+        id_tarefa = e.control.key
+        status = e.control.value
+        Tarefa.atualizar_status(status, id_tarefa)
+        self.atualizar_tarefas()
+
+    def excluir_tarefa(self, e):
+        id_tarefa = e.control.key
+        Tarefa.excluir(id_tarefa)
+        self.atualizar_tarefas()

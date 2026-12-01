@@ -139,15 +139,25 @@ class TarefaView(ft.View):
 
         self.abrir_add_tarefa = ft.IconButton(icon=ft.Icons.ADD, on_click=self.abrir_popup, icon_color=CORES['brand_primary'], icon_size=20, bgcolor=CORES['bg_surface'])
 
+        linha_txt_btn = ft.Row(controls=[ft.Text('Verdade'), self.abrir_add_tarefa])
+
+        dropdown = ft.Dropdown(value='Todas',
+                               options=[ft.DropdownOption(key='Todas', text='Todas'),
+                                        ft.DropdownOption(key='Pendentes', text='Todas'),
+                                        ft.DropdownOption(key='Concluidas', text='Todas')])
+        
+        col_campos = ft.Column(controls=[linha_txt_btn, dropdown])
+
+
         tabela_tarefas = ft.Column(controls=self.lista_tarefas, horizontal_alignment='center')
 
-        self.oluna_final = ft.Column(controls=[self.abrir_add_tarefa, divisao, tabela_tarefas], alignment='center', horizontal_alignment='center')
+        self.oluna_final = ft.Column(controls=[linha_txt_btn, divisao, tabela_tarefas], horizontal_alignment='center')
 
         self.con_final = ft.Container(content=self.oluna_final, 
                                       bgcolor=CORES["bg_surface"],
                                       border=ft.Border.all(color=CORES['border'], width=2),
                                       border_radius=20,
-                                      width=700,
+                                      width=800,
                                       height=600)
 
         titulo = ft.Container(border=ft.Border(bottom=ft.BorderSide(width=2, color=CORES['border'])),
@@ -207,14 +217,19 @@ class TarefaView(ft.View):
         self.lista_tarefas.clear()
         lista = Tarefa.recuperar_todos(self.dados_usuario['id_usuario'])
         if lista:
-            self.lista_tarefas.insert(0, ft.Row(controls=[ft.Text('Prioridade', width=80, text_align='center', weight='bold'),
-                                                          ft.Text(value=" | ", size=16, color=self.CORES['border'], width=15), 
-                                                          ft.Text('Descrição', width=200, text_align='center', weight='bold'),
-                                                          ft.Text(value=" | ", size=16, color=self.CORES['border'], width=15),
-                                                          ft.Text('Status', width=50, text_align='center', weight='bold'),
-                                                          ft.Text(value=" | ", size=16, color=self.CORES['border'], width=15),
-                                                          ft.Text('Data Limite', width=200, text_align='center', weight='bold'),],
-                                                alignment='center'))
+            self.lista_tarefas.insert(0,ft.Row(margin=ft.Margin(left=50, right=50),
+                                                width=800,
+                                                spacing=0,
+                                                controls=[ft.Text('Prioridade', width=100, text_align='center', weight='bold'),
+                                                          ft.Text(value=" | ", size=15, color=self.CORES['border'], width=15), 
+                                                          ft.Text('Descrição', width=270, text_align='center', weight='bold'),
+                                                          ft.Text(value=" | ", size=15, color=self.CORES['border'], width=15),
+                                                          ft.Text('Status', width=120, text_align='center', weight='bold'),
+                                                          ft.Text(value=" | ", size=15, color=self.CORES['border'], width=15),
+                                                          ft.Text('Data Limite', width=100, text_align='center', weight='bold'),
+                                                          ft.Text(value=" | ", size=15, color=self.CORES['border'], width=15),
+                                                          ft.Text('Excluir', width=50, text_align='center', weight='bold'),],
+                                                alignment='center')) #total = 700
             for tarefa in lista:
                 descricao = tarefa['descricao']
                 prioridade = tarefa['prioridade']
@@ -246,31 +261,45 @@ class TarefaView(ft.View):
                 ano, mes, dia = str(tarefa['dt_limite']).split('-')
                 dt_limite = dia + '/' + mes + '/' + ano
 
-                a = ft.Container(content=ft.Row(controls=[ft.Container(content=ft.Text(prioridade, width=70, text_align='center', color=cor_prioridade_texto),
+                a = ft.Container(padding=0,
+                                 
+                                content=ft.Row(margin=ft.Margin(left=50, right=50),
+                                                spacing=15,
+                                                controls=[
+                                                          ft.Container(content=ft.Text(prioridade, width=100, text_align='center', color=cor_prioridade_texto),
                                                                        bgcolor=cor_prioridade_fundo,
                                                                        width=100,
                                                                        height=30,
-                                                                       border_radius=5,
+                                                                       border_radius=10,
                                                                        padding=5,
-                                                                       margin=ft.Margin(left=20)),
+                                                                       margin=ft.Margin.all(0)),
 
-                                                          ft.Container(content=ft.Column(controls=[ft.Text(descricao, width=230, text_align='center', color=status_cor)],
+                                                          ft.Container(content=ft.Column(controls=[ft.Text(descricao, width=260, text_align='center', color=status_cor)],
                                                                                          expand=True,
                                                                                          alignment='center',
                                                                                          horizontal_alignment='center'),
-                                                                        width=220,
-                                                                        padding=10,
-                                                                        margin=ft.Margin(left=5)),
+                                                                        margin=ft.Margin.all(0),
+                                                                        width=270,
+                                                                        padding=0),
 
-                                                          ft.Container(content=ft.Checkbox(label=ft.Text(status, width=50, text_align='center'), value=valor, on_change=self.atualizar_status, key=id_tarefa),
+                                                          ft.Container(content=ft.Checkbox(label=ft.Text(status), value=valor, on_change=self.atualizar_status, key=id_tarefa),
                                                                        bgcolor=status_bg,
-                                                                       width=80,
-                                                                       margin=ft.Margin(left=0)),
+                                                                       width=120,
+                                                                       margin=ft.Margin.all(0)),
 
-                                                          ft.Container(content=ft.Text(dt_limite, width=100, color=self.CORES['brand_hover']),
-                                                                       margin=ft.Margin(left=0)),
-                                                          ft.IconButton(icon=ft.Icons.DELETE, icon_color=self.CORES['brand_primary'], on_click=self.excluir_tarefa, key=id_tarefa)],
-                                            alignment='center'),
+                                                          ft.Container(content=ft.Text(dt_limite, width=100, color=self.CORES['brand_hover'], text_align='center'),
+                                                                       margin=ft.Margin.all(0),
+                                                                       width=100),
+
+                                                          ft.IconButton(icon=ft.Icons.DELETE, 
+                                                                        icon_color=self.CORES['brand_primary'], 
+                                                                        on_click=self.excluir_tarefa, 
+                                                                        key=id_tarefa,
+                                                                        width=50,
+                                                                        margin=ft.Margin.all(0),
+                                                                        bgcolor=self.CORES['brand_soft'])], #total = 670
+                                            alignment='center',
+                                            width=800),
                                 bgcolor=status_bg
                                 )
                 self.lista_tarefas.append(a)

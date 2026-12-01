@@ -41,13 +41,12 @@ class TarefaView(ft.View):
 
         self.con_add_tarefa = ft.Text('ADD DPS')
 
-        self.CORES = CORES.copy()
+        self.lista_tarefas = []
 
         self.bgcolor = CORES['bg_main']
         
         self.bgcolor = CORES['bg_main']
         self.horizontal_alignment = ft.MainAxisAlignment.CENTER
-        self.vertical_alignment = ft.MainAxisAlignment.CENTER
 
         self.txt_descricao = ft.TextField(label=ft.Text('Descrição da tarefa:', color=CORES['text_primary']),
                                     border_color=CORES['border'],
@@ -100,19 +99,19 @@ class TarefaView(ft.View):
 
         self.radio_prioridade = ft.RadioGroup(value='baixa', content=ft.Row(controls=[ft.Radio(label='Baixa',
                                                                                 label_style=ft.TextStyle(color=CORES['prio_baixa_text']), 
-                                                                                value='baixa', 
+                                                                                value='Baixa', 
                                                                                 fill_color=CORES['prio_baixa_bg'],
                                                                                 ), 
                                                                        ft.Radio(label='Média',
                                                                                 label_style=ft.TextStyle(color=CORES['prio_media_text']), 
-                                                                                value='media', 
+                                                                                value='Media', 
                                                                                 fill_color=CORES['prio_media_bg']), 
                                                                        ft.Radio(label='Alta',
                                                                                 label_style=ft.TextStyle(color=CORES['prio_alta_text']), 
-                                                                                value='alta', 
+                                                                                value='Alta', 
                                                                                 fill_color=CORES['prio_alta_bg'])]))
 
-        linha_titulo = ft.Row(controls=[ft.Image(src=r"src/img/mascote_criar.png", 
+        linha_titulo_popup = ft.Row(controls=[ft.Image(src=r"src/img/mascote_criar.png", 
                                                  height=200), 
                                         ft.Text('Cradastre sua tarefa!', 
                                                 weight=ft.FontWeight.BOLD, 
@@ -125,7 +124,7 @@ class TarefaView(ft.View):
 
         linha_data_radio = ft.Row(controls=[self.txt_data, self.radio_prioridade], alignment=ft.CrossAxisAlignment.CENTER)
 
-        coluna_titulo_campos = ft.Column(controls=[linha_titulo, divisao, self.txt_descricao, linha_data_radio, btn_add_tarefa], 
+        coluna_titulo_campos = ft.Column(controls=[linha_titulo_popup, divisao, self.txt_descricao, linha_data_radio, btn_add_tarefa], 
                                          horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                                          alignment='center')
 
@@ -140,22 +139,38 @@ class TarefaView(ft.View):
 
         self.abrir_add_tarefa = ft.IconButton(icon=ft.Icons.ADD, on_click=self.abrir_popup, icon_color=CORES['brand_primary'], icon_size=20, bgcolor=CORES['bg_surface'])
 
-        self.oluna_final = ft.Column(controls=[self.abrir_add_tarefa], alignment='center', horizontal_alignment='center')
+        tabela_tarefas = ft.Column(controls=self.lista_tarefas, horizontal_alignment='center')
+
+        self.oluna_final = ft.Column(controls=[self.abrir_add_tarefa, divisao, tabela_tarefas], alignment='center', horizontal_alignment='center')
 
         self.con_final = ft.Container(content=self.oluna_final, 
                                       bgcolor=CORES["bg_surface"],
                                       border=ft.Border.all(color=CORES['border'], width=2),
                                       border_radius=20,
-                                      width=600,
+                                      width=700,
                                       height=600)
 
-        self.controls = [self.con_final]
+        titulo = ft.Container(border=ft.Border(bottom=ft.BorderSide(width=2, color=CORES['border'])),
+                              padding=ft.Padding.symmetric(horizontal=32, vertical=32),
+                              bgcolor=CORES['brand_soft'],
+                              content=ft.Row(alignment='center',
+                                             controls=[ft.Text(value='Veja e adicione suas tarefas!',
+                                              text_align='center',
+                                              weight='bold',
+                                              color=CORES['brand_hover'],
+                                              size=20
+                                                              )
+                                                      ]
+                                              )
+                            )
+
+        self.controls = [titulo, self.con_final]
 
         self.atualizar_tarefas()
         
 
 
-    async def add_tarefa(self):
+    def add_tarefa(self):
         descricao = self.txt_descricao.value
         if len(descricao) > 0:
             id_usuario = self.dados_usuario['id_usuario']
@@ -189,9 +204,75 @@ class TarefaView(ft.View):
         self.atualizar_tarefas()
 
     def atualizar_tarefas(self):
-        lista_tarefas = Tarefa.recuperar_todos(self.dados_usuario['id_usuario'])
-        for tarefa in lista_tarefas:
-            print(tarefa)
+        self.lista_tarefas.clear()
+        lista = Tarefa.recuperar_todos(self.dados_usuario['id_usuario'])
+        if lista:
+            self.lista_tarefas.insert(0, ft.Row(controls=[ft.Text('Prioridade', width=80, text_align='center', weight='bold'),
+                                                          ft.Text(value=" | ", size=16, color=self.CORES['border'], width=15), 
+                                                          ft.Text('Descrição', width=200, text_align='center', weight='bold'),
+                                                          ft.Text(value=" | ", size=16, color=self.CORES['border'], width=15),
+                                                          ft.Text('Status', width=50, text_align='center', weight='bold'),
+                                                          ft.Text(value=" | ", size=16, color=self.CORES['border'], width=15),
+                                                          ft.Text('Data Limite', width=200, text_align='center', weight='bold'),],
+                                                alignment='center'))
+            for tarefa in lista:
+                descricao = tarefa['descricao']
+                prioridade = tarefa['prioridade']
+                status = tarefa['status']
+                if status:
+                    status = 'Feito'
+                    status_cor = self.CORES['status_concluida_text']
+                    status_bg = self.CORES['status_concluida_bg']
+                else:
+                    status = 'À Fazer'
+                    status_cor = self.CORES['status_pendente_text']
+                    status_bg = self.CORES['status_pendente_bg']
+                
+                if prioridade == 'Alta':
+                    cor_prioridade_fundo = self.CORES['prio_alta_bg']
+                    cor_prioridade_texto = self.CORES['prio_alta_text']
+                elif prioridade == 'Media':
+                    cor_prioridade_fundo = self.CORES['prio_media_bg']
+                    cor_prioridade_texto = self.CORES['prio_media_text']
+                elif prioridade == 'Baixa':
+                    cor_prioridade_fundo = self.CORES['prio_baixa_bg']
+                    cor_prioridade_texto = self.CORES['prio_baixa_text']
+
+                
+                ano, mes, dia = str(tarefa['dt_limite']).split('-')
+                dt_limite = dia + '/' + mes + '/' + ano
+
+                a = ft.Container(content=ft.Row(controls=[ft.Container(content=ft.Text(prioridade, width=70, text_align='center', color=cor_prioridade_texto),
+                                                                       bgcolor=cor_prioridade_fundo,
+                                                                       width=100,
+                                                                       height=30,
+                                                                       border_radius=5,
+                                                                       padding=5,
+                                                                       margin=ft.Margin(left=25)),
+
+                                                          ft.Container(content=ft.Column(controls=[ft.Text(descricao, width=230, text_align='center', color=status_cor)],
+                                                                                         expand=True,
+                                                                                         alignment='center',
+                                                                                         horizontal_alignment='center'),
+                                                                        width=230,
+                                                                        padding=10,
+                                                                        margin=ft.Margin(left=5),
+                                                                        bgcolor='#facada'),
+
+                                                          ft.Container(content=ft.Text(status, width=50, text_align='center'),
+                                                                       bgcolor='#000000',
+                                                                       width=80,
+                                                                       margin=ft.Margin(left=5)),
+
+                                                          ft.Container(content=ft.Text(dt_limite, width=190, color=self.CORES['brand_hover']),
+                                                                       margin=ft.Margin(left=80),
+                                                                       bgcolor='#ffffff')
+                                                            ],
+                                            alignment='center'),
+                                bgcolor=status_bg
+                                )
+                self.lista_tarefas.append(a)
+            
 
         self.pagina.update()     
 

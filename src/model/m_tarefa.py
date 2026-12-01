@@ -36,8 +36,9 @@ class Tarefa:
 
         try:
             cur.execute("""
-                        SELECT descricao, id_tarefa from tb_tarefas
-                        where id_usuario = %s;
+                        SELECT descricao, dt_limite, status, prioridade from tb_tarefas
+                        where id_usuario = %s
+                        order by dt_limite;
                         """, (id_usuario,))
             categorias = cur.fetchall()
             con.close()

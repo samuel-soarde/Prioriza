@@ -57,7 +57,8 @@ class TarefaView(ft.View):
         btn_add_tarefa = ft.Button(content=ft.Text(value='Adicionar Tarefa', 
                                                 color=CORES['brand_primary']), 
                                 bgcolor=CORES['bg_surface'],
-                                on_click=self.add_tarefa)
+                                on_click=self.add_tarefa,
+                                )
 
         self.data_selecionada = datetime.date.today()
 
@@ -137,7 +138,12 @@ class TarefaView(ft.View):
                                 padding=30)
 
 
-        self.abrir_add_tarefa = ft.IconButton(icon=ft.Icons.ADD, on_click=self.abrir_popup, icon_color=CORES['brand_primary'], icon_size=20, bgcolor=CORES['bg_surface'])
+        self.abrir_add_tarefa = ft.Container(content=ft.IconButton(icon=ft.Icons.ADD, on_click=self.abrir_popup, 
+                                                                    icon_color=CORES['brand_primary'], 
+                                                                    icon_size=20, 
+                                                                    bgcolor=CORES['bg_surface']),
+                                              border=ft.Border.all(width=2, color=CORES['border']),
+                                              border_radius=100)
 
         linha_txt_btn = ft.Row(controls=[ft.Text('Adicione suas tarefas\nVeja elas pelo seus status', size=16, weight=ft.FontWeight.BOLD, color=CORES['brand_hover'], text_align='center'), 
                                          self.abrir_add_tarefa], 
@@ -193,6 +199,7 @@ class TarefaView(ft.View):
 
     def add_tarefa(self):
         descricao = self.txt_descricao.value
+        self.txt_descricao.value = ""
         if len(descricao) > 0:
             id_usuario = self.dados_usuario['id_usuario']
             status = False

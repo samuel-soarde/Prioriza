@@ -99,7 +99,7 @@ def main(page:ft.Page):
     page.views.append(LoginView(page))
     
     page.theme_mode = ft.ThemeMode.LIGHT
-    page.title = "Finapp"
+    page.title = "Prioriza"
     page.vertical_alignment = ft.MainAxisAlignment.CENTER
     page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
 

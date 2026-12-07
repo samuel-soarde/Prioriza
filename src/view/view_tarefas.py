@@ -168,14 +168,14 @@ class TarefaView(ft.View):
 
         tabela_tarefas = ft.Column(controls=self.lista_tarefas, horizontal_alignment='center')
 
-        self.oluna_final = ft.Column(controls=[row_campos, divisao, tabela_tarefas], horizontal_alignment='center')
+        self.oluna_final = ft.Column(controls=[row_campos, divisao, tabela_tarefas], horizontal_alignment='center', scroll=ft.ScrollMode.ADAPTIVE)
 
         self.con_final = ft.Container(content=self.oluna_final, 
                                       bgcolor=CORES["bg_surface"],
                                       border=ft.Border.all(color=CORES['border'], width=2),
                                       border_radius=20,
                                       width=800,
-                                      height=600)
+                                      height=730)
 
         titulo = ft.Container(border=ft.Border(bottom=ft.BorderSide(width=2, color=CORES['border'])),
                               padding=ft.Padding.symmetric(horizontal=32, vertical=32),
@@ -191,9 +191,24 @@ class TarefaView(ft.View):
                                               )
                             )
 
-        self.controls = [titulo, self.con_final]
+        self.progressbar = ft.ProgressBar(width=800, value=0, bar_height=10, color=CORES['status_concluida_text'], bgcolor=CORES['prio_alta_text'])
+        self.txt_porcentagem = ft.Text("Seu progesso nas suas tarefas:", text_align='center', color=CORES['text_primary'], weight='bold', size=14)
+        self.con_porcentagem = ft.Container(border=ft.Border.all(width=2, color=CORES['border'],),
+                                            border_radius=10,
+                                            content=ft.Column(horizontal_alignment='center',
+                                                              alignment='center',
+                                                                controls=[self.txt_porcentagem,
+                                                                self.progressbar,]
+                                                      ), 
+                                       padding=10, 
+                                       width=800, 
+                                       height=70, 
+                                       bgcolor=CORES['bg_surface'])
+
+        self.controls = [titulo, self.con_final, self.con_porcentagem]
 
         self.atualizar_tarefas()
+        self.porcentagem_tarefas()
         
 
 
@@ -322,7 +337,7 @@ class TarefaView(ft.View):
                                 )
                 self.lista_tarefas.append(a)
             
-
+        self.porcentagem_tarefas()
         self.pagina.update()
 
 
@@ -443,9 +458,6 @@ class TarefaView(ft.View):
                                                  
         self.page.show_dialog(self.popup)
 
-
-
-
     # Função para fechar as instruções
     def fechar_popup(self):
         self.page.pop_dialog()
@@ -465,3 +477,33 @@ class TarefaView(ft.View):
         id_tarefa = e.control.key
         Tarefa.excluir(id_tarefa)
         self.atualizar_tarefas()
+
+    def porcentagem_tarefas(self):
+        lista = Tarefa.recuperar_todos(self.dados_usuario['id_usuario'])
+        total = 0
+        feitas = 0
+        if lista:
+            for tarefa in lista:
+                if tarefa['prioridade'] == "Baixa": #Media, Alta
+                    a=1
+                elif tarefa['prioridade'] == "Media": #Media, Alta
+                    a=2
+                elif tarefa['prioridade'] == "Alta": #Media, Alta
+                    a=3
+                if tarefa['status']:
+                    feitas += a
+                total +=a
+        else:
+            self.txt_porcentagem.value = "Você não possui tarefas."
+            self.txt_porcentagem.size = 18
+            self.progressbar.visible = False
+            porcentagem = 1
+        if total != 0:
+            porcentagem = feitas/total
+            self.txt_porcentagem.value = "Seu progesso nas suas tarefas:"
+            self.txt_porcentagem.size = 14
+            self.progressbar.visible = True
+
+        self.progressbar.value = porcentagem
+        self.pagina.update()
+        

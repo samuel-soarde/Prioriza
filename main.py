@@ -4,12 +4,13 @@ import os
 from src.view.view_login import LoginView
 from src.view.view_cadastro import CadastroView
 from src.view.view_home import HomeView
+from src.view.view_tarefas import TarefaView
 
 def main(page:ft.Page):
-    # script_dir = os.path.dirname(os.path.abspath(__file__))
-    # icone_path = os.path.join(script_dir, "src", "img", "icone.ico")
-    # page.window.icon = icone_path
-    # page.update()
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    icone_path = os.path.join(script_dir, "src", "img", "icone.ico")
+    page.window.icon = icone_path
+    page.update()
 
     CORES = {
             "bg_main": "#F8FAFC",
@@ -98,7 +99,7 @@ def main(page:ft.Page):
     page.views.append(LoginView(page))
     
     page.theme_mode = ft.ThemeMode.LIGHT
-    page.title = "Finapp"
+    page.title = "Prioriza"
     page.vertical_alignment = ft.MainAxisAlignment.CENTER
     page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
 

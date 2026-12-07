@@ -36,9 +36,32 @@ class Tarefa:
 
         try:
             cur.execute("""
-                        SELECT descricao, id_tarefa from tb_tarefas
-                        where id_usuario = %s;
+                        SELECT descricao, dt_limite, status, prioridade, id_tarefa from tb_tarefas
+                        where id_usuario = %s
+                        order by dt_limite;
                         """, (id_usuario,))
+            categorias = cur.fetchall()
+            con.close()
+            return categorias
+        
+        except Exception as e:
+            print(f'Erro: {e}')
+            return None
+    
+    @staticmethod
+    def recuperar_por_status(id_usuario:int, status:bool) -> list[dict]:
+        """Entrega a lista de tarefas registradas do usuário baseado no seus status"""
+        con, cur = Conexao.conectar()
+        if not con:
+            print('Erro ao tentar conectar')
+            return None
+
+        try:
+            cur.execute("""
+                        SELECT descricao, dt_limite, status, prioridade, id_tarefa from tb_tarefas
+                        where id_usuario = %s and status = %s
+                        order by dt_limite;
+                        """, (id_usuario, status))
             categorias = cur.fetchall()
             con.close()
             return categorias
@@ -69,8 +92,8 @@ class Tarefa:
             return None
 
     @staticmethod
-    def recuperar_por_prioridade(id_tarefa:int, prioridade:str) -> list[dict]:
-        """Entrega a lista de tarefas registradas do usuário com base na prioridade"""
+    def atualizar_status(status:bool, id_tarefa:int) -> bool:
+        """Atualiza o status de uma tarefa no banco de dados"""
         con, cur = Conexao.conectar()
         if not con:
             print('Erro ao tentar conectar')
@@ -78,12 +101,13 @@ class Tarefa:
 
         try:
             cur.execute("""
-                        SELECT descricao, id_tarefa, prioridade from tb_tarefas
-                        where id_usuario = %s and prioridade = %s;
-                        """, (id_tarefa, prioridade))
-            resultado = cur.fetchall()
+                        update tb_tarefas
+                        set status = %s
+                        where id_tarefa = %s;
+                        """, (status,id_tarefa))
+            con.commit()
             con.close()
-            return resultado
+            return True
         
         except Exception as e:
             print(f'Erro: {e}')

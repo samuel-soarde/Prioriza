@@ -150,7 +150,7 @@ class TarefaView(ft.View):
                                 alignment='center')
 
         self.dropdown = ft.Dropdown(border=CORES['brand_soft'],
-                                    fill_color=CORES['bg_surface'],
+                                    fill_color=CORES['brand_soft'],
                                     filled=True,
                                     width=240,
                                     on_select=self.filtrar_tarefas,
@@ -194,7 +194,7 @@ class TarefaView(ft.View):
         self.progressbar = ft.ProgressBar(width=800, value=0, bar_height=10, color=CORES['status_concluida_text'], bgcolor=CORES['prio_alta_text'])
         self.txt_porcentagem = ft.Text("Seu progesso nas suas tarefas:", text_align='center', color=CORES['text_primary'], weight='bold', size=14)
         self.con_porcentagem = ft.Container(border=ft.Border.all(width=2, color=CORES['border'],),
-                                            border_radius=10,
+                                            border_radius=20,
                                             content=ft.Column(horizontal_alignment='center',
                                                               alignment='center',
                                                                 controls=[self.txt_porcentagem,
